@@ -1,0 +1,48 @@
+import pandas as pd
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+movie_data = {
+    "Movie_Id": [1, 2, 3, 4, 5],
+    "Movie_Name": [
+        "NARUTO",
+        "ATTACK ON TITAN",
+        "SOLO LEVELING",
+        "ONE PIECE",
+        "DEMON SLAYER"
+    ],
+    "Genres": [
+        "Action Sci-Fi Adventure",
+        "Action Sci-Fi",
+        "Action Fantasy Adventure",
+        "Action Crime Drama",
+        "Sci-Fi Adventure Drama"
+    ]
+}
+
+movies = pd.DataFrame(movie_data)
+
+print("Movie Dataset:\n")
+print(movies)
+
+cv = CountVectorizer()
+genre_vectors = cv.fit_transform(movies["Genres"])
+
+similarity_matrix = cosine_similarity(genre_vectors)
+
+def recommend(movie_name):
+    if movie_name not in movies["Movie_Name"].values:
+        print("\nMovie not available in dataset.")
+        return
+    
+    movie_index = movies[movies["Movie_Name"] == movie_name].index[0]
+    similarity_scores = list(enumerate(similarity_matrix[movie_index]))
+    similarity_scores = sorted(similarity_scores, key=lambda x: x[1], reverse=True)
+
+    print("\nRecommended Movies:\n")
+    for i in similarity_scores[1:4]:
+        print(movies.iloc[i[0]]["Movie_Name"])
+
+
+user_movie = input("\nEnter Your Favorite Anime Movie Name: ").upper()
+recommend(user_movie)
